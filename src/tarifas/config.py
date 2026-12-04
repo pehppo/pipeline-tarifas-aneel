@@ -17,6 +17,9 @@ PROCESSED_DIR = DATA_DIR / "processed"
 
 REPORTS_DIR = ROOT / "reports"
 
+SQL_DIR = ROOT / "sql"
+WAREHOUSE = DATA_DIR / "warehouse.duckdb"
+
 # Colunas esperadas no CSV de origem (conferidas antes de qualquer transformação)
 SOURCE_COLUMNS = [
     "DatGeracaoConjuntoDados", "DscREH", "SigAgente", "NumCNPJDistribuidora",
