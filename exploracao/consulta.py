@@ -1,7 +1,11 @@
-# consulta.py — rascunho para consultar o warehouse (não faz parte do pipeline)
+# exploracao/consulta.py — rascunho para consultar o warehouse (não faz parte do pipeline)
+# Para rodar, da raiz do projeto, depois de python -m tarifas:  python exploracao/consulta.py
+from pathlib import Path
+
 import duckdb
 
-con = duckdb.connect("data/warehouse.duckdb", read_only=True)
+RAIZ = Path(__file__).resolve().parents[1]
+con = duckdb.connect(str(RAIZ / "data" / "warehouse.duckdb"), read_only=True)
 
 print("Distribuidoras que mudaram de nome:")
 print(con.sql("SELECT * FROM dim_distribuidora WHERE qtd_nomes > 1"))

@@ -1,4 +1,5 @@
-# exploracao.py — primeiro contato com os dados (rascunho, não faz parte do pipeline)
+# exploracao/exploracao.py — primeiro contato com os dados (rascunho, não faz parte do pipeline)
+# Para rodar, da raiz do projeto:  python exploracao/exploracao.py
 from pathlib import Path
 
 import pandas as pd
@@ -8,7 +9,8 @@ URL = (
     "https://dadosabertos.aneel.gov.br/dataset/5a583f3e-1646-4f67-bf0f-69db4203e89e/resource/"
     "fcf2906c-7c32-4b9b-a637-054e7a5234f4/download/tarifas-homologadas-distribuidoras-energia-eletrica.csv"
 )
-DESTINO = Path("data/raw/tarifas.csv")
+RAIZ = Path(__file__).resolve().parents[1]   # pasta do projeto, de onde quer que o script rode
+DESTINO = RAIZ / "data" / "raw" / "tarifas.csv"
 
 # 1. Baixa o arquivo só se ele ainda não existir
 if not DESTINO.exists():
