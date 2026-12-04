@@ -1,0 +1,32 @@
+[
+  {
+    "regra": "campos obrigatórios preenchidos",
+    "nivel": "erro",
+    "ok": true,
+    "detalhe": "0 valores vazios em colunas obrigatórias"
+  },
+  {
+    "regra": "CNPJ com 14 dígitos",
+    "nivel": "erro",
+    "ok": true,
+    "detalhe": "0 linhas com CNPJ inválido"
+  },
+  {
+    "regra": "fim da vigência depois do início",
+    "nivel": "erro",
+    "ok": true,
+    "detalhe": "0 linhas com vigência invertida"
+  },
+  {
+    "regra": "valores negativos só no SCEE",
+    "nivel": "aviso",
+    "ok": false,
+    "detalhe": "145 linhas negativas fora do SCEE (2622 no SCEE, esperadas)"
+  },
+  {
+    "regra": "um nome por CNPJ",
+    "nivel": "aviso",
+    "ok": false,
+    "detalhe": "2 CNPJs com mais de um nome. Ex.: RGE / RGE SUL; CPFL JAGUARI / CPFL Santa Cruz"
+  }
+]
