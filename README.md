@@ -46,7 +46,7 @@ flowchart LR
 
 Toda segunda-feira, o script [`scripts/atualizar_dados.ps1`](scripts/atualizar_dados.ps1) roda pelo Agendador de Tarefas do Windows: traz as mudanças do GitHub, roda os testes, baixa o arquivo da ANEEL e executa o pipeline. Se a ANEEL publicou dados novos, ele faz um commit em `reports/` e o app no Streamlit se atualiza sozinho. Se não, nada muda: o pipeline é idempotente, então os mesmos dados geram exatamente os mesmos arquivos.
 
-**Por que não no GitHub Actions?** O site de dados abertos da ANEEL não aceita conexões de fora do Brasil: nos servidores do GitHub, o download termina em *connection timed out*. Por isso o agendamento roda numa máquina no Brasil, e o GitHub Actions fica com os testes.
+**Por que não no GitHub Actions?** Nos servidores do GitHub, que ficam em nuvem fora do Brasil, a conexão com o portal da ANEEL termina em *connection timed out*, enquanto de uma conexão no Brasil o download funciona normalmente. É comum órgãos públicos filtrarem faixas de IP de provedores de nuvem estrangeiros por segurança. Por isso o agendamento roda numa máquina no Brasil, e o GitHub Actions fica com os testes.
 
 Para agendar (PowerShell, na pasta do projeto):
 

@@ -1,7 +1,7 @@
 ﻿
 # Atualiza os dados da ANEEL e publica no GitHub, se houver novidade.
-# Roda pelo Agendador de Tarefas do Windows (veja o README): o site da ANEEL nao aceita
-# conexoes de fora do Brasil, entao o agendamento nao pode rodar nos servidores do GitHub.
+# Roda pelo Agendador de Tarefas do Windows (veja o README): nos servidores do GitHub,
+# em nuvem fora do Brasil, a conexao com o portal da ANEEL da timeout. Daqui do Brasil funciona.
 #
 # Para rodar na mao:  powershell -ExecutionPolicy Bypass -File scripts\atualizar_dados.ps1
 
