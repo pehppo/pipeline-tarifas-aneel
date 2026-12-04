@@ -7,7 +7,7 @@ Pipeline de dados que baixa as tarifas homologadas pela **ANEEL**, trata e valid
 ![DuckDB](https://img.shields.io/badge/DuckDB-SQL-FFF000?logo=duckdb&logoColor=black)
 ![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B?logo=streamlit&logoColor=white)
 
-**▶ [Abrir o app interativo](https://LINK-DO-APP.streamlit.app)** · **[Ler o relatório completo](reports/relatorio.md)**
+**▶ [Abrir o app interativo]([https://LINK-DO-APP.streamlit.app](https://pipeline-tarifas-aneel.streamlit.app/))** · **[Ler o relatório completo](reports/relatorio.md)**
 
 ![Destaques](reports/img/destaques.svg)
 
