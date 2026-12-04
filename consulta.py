@@ -22,3 +22,21 @@ print(con.sql("""
     ORDER BY f.inicio_vigencia DESC
     LIMIT 5
 """))
+
+print("5 tarifas mais caras hoje:")
+print(con.sql("""
+    SELECT ranking_mais_cara, distribuidora, tarifa_kwh, variacao_12m
+    FROM mart_tarifa_vigente ORDER BY ranking_mais_cara LIMIT 5
+"""))
+
+print("Eletropaulo hoje:")
+print(con.sql("SELECT * FROM mart_tarifa_vigente WHERE cnpj = '61695227000193'"))
+
+print("Evolução anual:")
+print(con.sql("SELECT * FROM mart_evolucao_anual"))
+
+print("Maiores reajustes da história:")
+print(con.sql("""
+    SELECT distribuidora, inicio_vigencia, tarifa_anterior_kwh, tarifa_kwh, variacao
+    FROM mart_reajustes ORDER BY variacao DESC LIMIT 5
+"""))
