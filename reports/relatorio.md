@@ -49,3 +49,4 @@ As pontas são, em geral, cooperativas e permissionárias pequenas, com mercados
 | fim da vigência depois do início | erro | ok |
 | valores negativos só no SCEE | aviso | 145 linhas negativas fora do SCEE (2622 no SCEE, esperadas) |
 | um nome por CNPJ | aviso | 2 CNPJs com mais de um nome. Ex.: RGE / RGE SUL; CPFL JAGUARI / CPFL Santa Cruz |
+| nome da distribuidora informado | aviso | ok |

@@ -2,23 +2,28 @@
 -- Entrada: tabela stg_tarifas (carregada a partir de data/processed/tarifas.parquet).
 
 -- Distribuidora = CNPJ. O nome muda com fusões e renomeações, então guardamos o mais recente.
+-- "Não Informado" só é usado se não houver outro nome; a seed_nomes_corrigidos tem a palavra final.
 CREATE OR REPLACE TABLE dim_distribuidora AS
 WITH nomes AS (
     SELECT
         cnpj,
         distribuidora,
-        ROW_NUMBER() OVER (PARTITION BY cnpj ORDER BY inicio_vigencia DESC, distribuidora) AS rn
+        ROW_NUMBER() OVER (
+            PARTITION BY cnpj
+            ORDER BY distribuidora = 'Não Informado', inicio_vigencia DESC, distribuidora
+        ) AS rn
     FROM stg_tarifas
 )
 SELECT
     s.cnpj,
-    n.distribuidora                     AS nome_atual,
+    COALESCE(c.nome, n.distribuidora)   AS nome_atual,
     COUNT(DISTINCT s.distribuidora)     AS qtd_nomes,
     MIN(s.inicio_vigencia)              AS primeira_vigencia,
     MAX(s.fim_vigencia)                 AS ultima_vigencia
 FROM stg_tarifas s
 JOIN nomes n ON n.cnpj = s.cnpj AND n.rn = 1
-GROUP BY s.cnpj, n.distribuidora;
+LEFT JOIN seed_nomes_corrigidos c ON c.cnpj = s.cnpj
+GROUP BY s.cnpj, n.distribuidora, c.nome;
 
 -- Tarifa residencial convencional (subgrupo B1), sem tributos e sem bandeiras.
 -- "Tarifa de Aplicação" é o valor homologado que vai para a conta; a "Base Econômica" fica de fora.

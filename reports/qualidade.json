@@ -28,5 +28,11 @@
     "nivel": "aviso",
     "ok": false,
     "detalhe": "2 CNPJs com mais de um nome. Ex.: RGE / RGE SUL; CPFL JAGUARI / CPFL Santa Cruz"
+  },
+  {
+    "regra": "nome da distribuidora informado",
+    "nivel": "aviso",
+    "ok": true,
+    "detalhe": "2007 linhas com 'Não Informado'; 0 sem correção em config.NOMES_CORRIGIDOS"
   }
 ]

@@ -1,5 +1,6 @@
 """Relatório: lê os marts no DuckDB e gera gráficos (PNG) e reports/relatorio.md."""
 import json
+import math
 
 import duckdb
 import matplotlib
@@ -117,6 +118,37 @@ def ler_marts():
     return data_ref, evo, vig
 
 
+def ler_historico():
+    """Todas as vigências da tarifa residencial, com o nome atual de cada distribuidora."""
+    with duckdb.connect(str(config.WAREHOUSE), read_only=True) as con:
+        return con.execute("""
+            SELECT d.nome_atual AS distribuidora, f.cnpj, f.inicio_vigencia, f.fim_vigencia,
+                   f.tusd_kwh, f.te_kwh, f.tarifa_total_kwh AS tarifa_kwh
+            FROM fct_tarifa_residencial f
+            JOIN dim_distribuidora d USING (cnpj)
+            ORDER BY d.nome_atual, f.inicio_vigencia
+        """).df()
+
+
+def exportar_dados(data_ref, evo, vig) -> None:
+    """Grava em reports/dados/ os CSVs usados pelo app e por quem quiser abrir no Excel."""
+    pasta = config.REPORTS_DIR / "dados"
+    pasta.mkdir(parents=True, exist_ok=True)
+
+    # Nome de exibição: o nome de mercado das grandes (ex.: Enel SP) e o nome da ANEEL nas demais
+    vig = vig.assign(nome_exibicao=vig["cnpj"].map(GRANDES).fillna(vig["distribuidora"]))
+    historico = ler_historico()
+    historico["nome_exibicao"] = historico["cnpj"].map(GRANDES).fillna(historico["distribuidora"])
+
+    vig.to_csv(pasta / "tarifa_residencial_vigente.csv", index=False)
+    evo.to_csv(pasta / "evolucao_anual.csv", index=False)
+    historico.to_csv(pasta / "tarifas_historico.csv", index=False)
+    (pasta / "metadados.json").write_text(
+        json.dumps({"data_ref": f"{data_ref:%Y-%m-%d}", "fonte": FONTE}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+
 def filtrar_anos_bem_cobertos(evo):
     """Descarta os anos INICIAIS com menos de 90% das distribuidoras (2010 tem só 44)."""
     bem_coberto = evo["distribuidoras"] >= 0.9 * evo["distribuidoras"].max()
@@ -126,7 +158,7 @@ def filtrar_anos_bem_cobertos(evo):
 
 # ---------- Gráficos ----------
 
-def grafico_destaques(evo, vig, data_ref) -> str:
+def grafico_destaques(evo, vig) -> str:
     """Faixa de 3 cartões com os números principais, para abrir o relatório."""
     primeiro, ultimo = evo.iloc[0], evo.iloc[-1]
     cartoes = [
@@ -249,7 +281,7 @@ def grafico_variacao_12m(vig, data_ref) -> str:
     """Histograma do reajuste em 12 meses: reduções e aumentos em tons diferentes, com a mediana."""
     variacao = vig["variacao_12m"].dropna() * 100
     mediana = variacao.median()
-    reduziram, aumentaram = int((variacao < 0).sum()), int((variacao >= 0).sum())
+    reduziram, aumentaram = int((variacao < 0).sum()), int((variacao > 0).sum())
 
     fig, ax = _nova_figura(
         10, 4.8,
@@ -257,7 +289,10 @@ def grafico_variacao_12m(vig, data_ref) -> str:
         "Quantidade de distribuidoras por faixa de variação da tarifa residencial (faixas de 5 pontos)",
         data_ref,
     )
-    faixas = list(range(-50, 50, 5))
+    # Faixas de 5 pontos cobrindo do menor ao maior valor, seja qual for o ano dos dados
+    inicio = 5 * math.floor(variacao.min() / 5)
+    fim = 5 * math.ceil(variacao.max() / 5) + 5
+    faixas = list(range(inicio, fim, 5))
     _, _, barras = ax.hist(variacao, bins=faixas, color=AZUL, rwidth=0.86)
     for barra in barras:
         if barra.get_x() < 0:
@@ -268,12 +303,14 @@ def grafico_variacao_12m(vig, data_ref) -> str:
     ax.axvline(mediana, color=TINTA, linewidth=1.2, zorder=4)
     ax.text(mediana + 1, topo * 0.97, f"mediana {pct(mediana / 100)}", fontsize=10,
             fontweight="bold", color=TINTA, va="top")
-    ax.text(-27, topo * 0.55, f"{reduziram} reduziram", fontsize=10, color="#5b8fd0", ha="center")
-    ax.text(32, topo * 0.55, f"{aumentaram} aumentaram", fontsize=10, color=AZUL, ha="center",
-            fontweight="bold")
+    # Contagens escritas em cada lado do zero (posição relativa ao eixo, não a valores fixos)
+    ax.text(0.2, 0.55, f"{reduziram} reduziram", transform=ax.transAxes, fontsize=10,
+            color="#5b8fd0", ha="center")
+    ax.text(0.88, 0.55, f"{aumentaram} aumentaram", transform=ax.transAxes, fontsize=10,
+            color=AZUL, ha="center", fontweight="bold")
 
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:+.0f}%".replace("-", "−") if v else "0%"))
-    ax.set_xlim(-52, 47)
+    ax.set_xlim(inicio - 2, fim + 2)
     ax.set_ylabel("distribuidoras", color=TINTA_2, fontsize=9)
     _estilizar(ax)
     _arredondar_barras(ax, raio_px=4)   # por último, depois dos limites definidos
@@ -314,11 +351,8 @@ def gerar_relatorio() -> None:
     """Gera os gráficos, os CSVs de apoio e o reports/relatorio.md."""
     data_ref, evo_completa, vig = ler_marts()
 
-    # CSVs com os dados completos, para quem quiser abrir no Excel
-    pasta_dados = config.REPORTS_DIR / "dados"
-    pasta_dados.mkdir(parents=True, exist_ok=True)
-    vig.to_csv(pasta_dados / "tarifa_residencial_vigente.csv", index=False)
-    evo_completa.to_csv(pasta_dados / "evolucao_anual.csv", index=False)
+    # CSVs para o app interativo e para quem quiser abrir no Excel
+    exportar_dados(data_ref, evo_completa, vig)
 
     # Números do texto
     evo = filtrar_anos_bem_cobertos(evo_completa)
@@ -330,7 +364,7 @@ def gerar_relatorio() -> None:
     variacao = vig["variacao_12m"].dropna()
 
     # Gráficos
-    img_destaques = grafico_destaques(evo, vig, data_ref)
+    img_destaques = grafico_destaques(evo, vig)
     img_evolucao = grafico_evolucao(evo, data_ref)
     img_grandes = grafico_grandes(vig, data_ref)
     img_variacao = grafico_variacao_12m(vig, data_ref)
@@ -381,7 +415,7 @@ As pontas são, em geral, cooperativas e permissionárias pequenas, com mercados
 """
 
     (config.REPORTS_DIR / "relatorio.md").write_text(md, encoding="utf-8")
-    print("  reports/relatorio.md, 3 gráficos e 2 CSVs em reports/dados/ gerados")
+    print("  reports/relatorio.md, 4 gráficos em reports/img/ e os dados do app em reports/dados/ gerados")
 
 
 if __name__ == "__main__":

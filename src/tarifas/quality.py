@@ -62,6 +62,13 @@ def verificar_qualidade(df: pd.DataFrame) -> list[Checagem]:
     registrar("um nome por CNPJ", "aviso", len(varios_nomes),
               f"{len(varios_nomes)} CNPJs com mais de um nome. Ex.: {'; '.join(exemplos)}")
 
+    # 6. Nome da distribuidora informado (as que estão em config.NOMES_CORRIGIDOS já têm correção)
+    sem_nome = df["distribuidora"].str.lower().eq("não informado")
+    sem_correcao = sem_nome & ~df["cnpj"].isin(config.NOMES_CORRIGIDOS)
+    registrar("nome da distribuidora informado", "aviso", int(sem_correcao.sum()),
+              f"{int(sem_nome.sum())} linhas com 'Não Informado'; "
+              f"{int(sem_correcao.sum())} sem correção em config.NOMES_CORRIGIDOS")
+
     return checagens
 
 

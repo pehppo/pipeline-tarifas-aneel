@@ -50,3 +50,9 @@ RENAME = {
     "VlrTUSD": "tusd",
     "VlrTE": "te",
 }
+
+# Correções manuais de nome, por CNPJ. A ANEEL publica estas distribuidoras sem nome ("Não Informado").
+# O nome foi conferido pelo CNPJ no cadastro da Receita Federal.
+NOMES_CORRIGIDOS = {
+    "89435598000155": "CRERAL",   # Cooperativa Regional de Eletrificação Rural do Alto Uruguai (Erechim/RS)
+}

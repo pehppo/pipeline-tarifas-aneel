@@ -17,6 +17,10 @@ def carregar(caminho_parquet: Path) -> Path:
             [str(caminho_parquet)],
         )
 
+        # Correções manuais de nome (config.NOMES_CORRIGIDOS), usadas pela dim_distribuidora
+        con.execute("CREATE OR REPLACE TABLE seed_nomes_corrigidos (cnpj VARCHAR, nome VARCHAR)")
+        con.executemany("INSERT INTO seed_nomes_corrigidos VALUES (?, ?)", list(config.NOMES_CORRIGIDOS.items()))
+
         # Modelos SQL, em ordem alfabética: 01_..., 02_...
         for arquivo_sql in sorted(config.SQL_DIR.glob("*.sql")):
             con.execute(arquivo_sql.read_text(encoding="utf-8"))
