@@ -1,0 +1,19 @@
+# Roda os testes no GitHub a cada push e pull request.
+name: testes
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instala o projeto
+        run: pip install -e ".[dev]"
+      - name: Roda os testes
+        run: pytest -v

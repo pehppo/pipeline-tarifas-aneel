@@ -27,8 +27,16 @@ GROUP BY s.cnpj, n.distribuidora, c.nome;
 
 -- Tarifa residencial convencional (subgrupo B1), sem tributos e sem bandeiras.
 -- "Tarifa de Aplicação" é o valor homologado que vai para a conta; a "Base Econômica" fica de fora.
+-- Se duas resoluções começam no mesmo dia (retificação), vale a de NÚMERO maior:
+-- "Nº 1.002" vem depois de "Nº 937", embora em ordem alfabética fosse o contrário.
 CREATE OR REPLACE TABLE fct_tarifa_residencial AS
-WITH base AS (
+WITH numeradas AS (
+    SELECT
+        *,
+        TRY_CAST(REPLACE(REGEXP_EXTRACT(resolucao, 'N[º°o]\s*([0-9.]+)', 1), '.', '') AS INTEGER) AS numero_resolucao
+    FROM stg_tarifas
+),
+base AS (
     SELECT
         cnpj,
         resolucao,
@@ -39,9 +47,9 @@ WITH base AS (
         ROUND(tarifa_total_kwh, 5)      AS tarifa_total_kwh,
         ROW_NUMBER() OVER (
             PARTITION BY cnpj, inicio_vigencia
-            ORDER BY fim_vigencia DESC, resolucao DESC
+            ORDER BY fim_vigencia DESC, numero_resolucao DESC NULLS LAST, resolucao DESC
         ) AS rn
-    FROM stg_tarifas
+    FROM numeradas
     WHERE subgrupo = 'B1'
       AND base_tarifaria = 'Tarifa de Aplicação'
       AND classe = 'Residencial'

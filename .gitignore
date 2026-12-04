@@ -1,4 +1,18 @@
+# Ambiente e instalação do Python
 .venv/
 __pycache__/
 *.egg-info/
+
+# Caches de ferramentas
+.pytest_cache/
+
+# Dados brutos e banco: pesados e recriados pelo pipeline (python -m tarifas)
 data/
+
+# Senhas e chaves do Streamlit
+.streamlit/secrets.toml
+
+# Arquivos do editor e do sistema
+.vscode/
+Thumbs.db
+.DS_Store
