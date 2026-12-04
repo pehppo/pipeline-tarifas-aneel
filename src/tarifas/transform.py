@@ -11,6 +11,7 @@ import pandas as pd
 
 from . import config
 
+
 def converter_decimal_br(valor) -> float:
     """Converte um número no formato brasileiro em float.
 
