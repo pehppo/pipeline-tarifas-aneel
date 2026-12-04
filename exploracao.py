@@ -12,6 +12,7 @@ DESTINO = Path("data/raw/tarifas.csv")
 
 # 1. Baixa o arquivo só se ele ainda não existir
 if not DESTINO.exists():
+    DESTINO.parent.mkdir(parents=True, exist_ok=True)
     print("Baixando o arquivo da ANEEL (91 MB, pode levar alguns minutos)...")
     resposta = requests.get(URL, timeout=300)
     resposta.raise_for_status()          # se o site devolver erro, para aqui com a mensagem

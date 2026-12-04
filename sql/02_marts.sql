@@ -41,7 +41,7 @@ SELECT
 FROM hoje h
 JOIN dim_distribuidora d USING (cnpj)
 LEFT JOIN ha_um_ano a USING (cnpj)
-ORDER BY tarifa_kwh DESC;
+ORDER BY tarifa_kwh DESC, h.cnpj;   -- o CNPJ desempata: a ordem não muda de uma execução para outra
 
 -- 2) Evolução anual: retrato das tarifas vigentes em 1º de julho de cada ano.
 CREATE OR REPLACE TABLE mart_evolucao_anual AS

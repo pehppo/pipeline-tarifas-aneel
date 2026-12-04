@@ -59,8 +59,10 @@ def verificar_qualidade(df: pd.DataFrame) -> list[Checagem]:
         .map(lambda nomes: " / ".join(sorted(nomes)))
         .tolist()
     )
-    registrar("um nome por CNPJ", "aviso", len(varios_nomes),
-              f"{len(varios_nomes)} CNPJs com mais de um nome. Ex.: {'; '.join(exemplos)}")
+    detalhe = f"{len(varios_nomes)} CNPJs com mais de um nome"
+    if exemplos:
+        detalhe += f". Ex.: {'; '.join(exemplos)}"
+    registrar("um nome por CNPJ", "aviso", len(varios_nomes), detalhe)
 
     # 6. Nome da distribuidora informado (as que estão em config.NOMES_CORRIGIDOS já têm correção)
     sem_nome = df["distribuidora"].str.lower().eq("não informado")

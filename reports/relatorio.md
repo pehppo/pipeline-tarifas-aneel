@@ -1,6 +1,6 @@
 # Relatório: tarifas residenciais das distribuidoras de energia
 
-> Gerado automaticamente pelo pipeline. Dados da ANEEL gerados em 03/12/2026.
+> Gerado automaticamente por `python -m tarifas`. Dados da ANEEL gerados em 03/12/2026.
 > Tarifa de Aplicação do subgrupo B1 residencial convencional, **sem tributos (ICMS, PIS/Cofins) e sem bandeiras**.
 
 ![Destaques](img/destaques.svg)

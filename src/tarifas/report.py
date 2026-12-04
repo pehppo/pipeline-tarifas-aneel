@@ -16,7 +16,7 @@ from . import config  # noqa: E402
 
 # Paleta e tipografia do relatório
 TINTA, TINTA_2, TINTA_3 = "#191919", "#666666", "#9c9c9c"   # texto principal, secundário, terciário
-GRADE, EIXO = "#ececec", "#c2c2c2"                           # linhas de grade e eixo
+GRADE = "#ececec"                                            # linhas de grade
 AZUL, AZUL_CLARO, AZUL_FAIXA = "#257de0", "#b6d5f8", "#e3effc"
 LARANJA = "#f47230"
 FONTE = "Fonte: ANEEL, Tarifas de Aplicação das Distribuidoras (dados abertos)"
@@ -28,6 +28,7 @@ FONTE_TEXTO = next((f for f in ("Segoe UI", "Inter", "Inter Display", "Arial") i
 plt.rcParams.update({
     "font.family": FONTE_TEXTO,
     "svg.fonttype": "path",        # o texto vira desenho: o SVG fica igual em qualquer computador
+    "svg.hashsalt": "tarifas",     # ids internos fixos: o mesmo dado gera o mesmo arquivo
     "axes.unicode_minus": False,
 })
 
@@ -102,7 +103,8 @@ def _estilizar(ax, grade: str = "y") -> None:
 def _salvar(fig, nome: str) -> str:
     """Salva o SVG em reports/img/ e devolve o caminho relativo, para usar no markdown."""
     config.IMG_DIR.mkdir(parents=True, exist_ok=True)
-    fig.savefig(config.IMG_DIR / nome, facecolor="white")
+    # metadata sem data: rodar de novo com os mesmos dados não altera o arquivo (nada novo no git status)
+    fig.savefig(config.IMG_DIR / nome, facecolor="white", metadata={"Date": None})
     plt.close(fig)
     return f"img/{nome}"
 
@@ -126,7 +128,7 @@ def ler_historico():
                    f.tusd_kwh, f.te_kwh, f.tarifa_total_kwh AS tarifa_kwh
             FROM fct_tarifa_residencial f
             JOIN dim_distribuidora d USING (cnpj)
-            ORDER BY d.nome_atual, f.inicio_vigencia
+            ORDER BY d.nome_atual, f.cnpj, f.inicio_vigencia
         """).df()
 
 
@@ -379,7 +381,7 @@ def gerar_relatorio() -> None:
 
     md = f"""# Relatório: tarifas residenciais das distribuidoras de energia
 
-> Gerado automaticamente pelo pipeline. Dados da ANEEL gerados em {data_ref:%d/%m/%Y}.
+> Gerado automaticamente por `python -m tarifas`. Dados da ANEEL gerados em {data_ref:%d/%m/%Y}.
 > Tarifa de Aplicação do subgrupo B1 residencial convencional, **sem tributos (ICMS, PIS/Cofins) e sem bandeiras**.
 
 ![Destaques]({img_destaques})

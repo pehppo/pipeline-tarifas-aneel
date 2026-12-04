@@ -11,7 +11,7 @@ import pandas as pd
 import streamlit as st
 
 DADOS = Path(__file__).parent / "reports" / "dados"
-AZUL, AZUL_CLARO, LARANJA, CINZA = "#257de0", "#b6d5f8", "#f47230", "#666666"
+AZUL, AZUL_CLARO, LARANJA = "#257de0", "#b6d5f8", "#f47230"
 PADRAO = "61695227000193"   # distribuidora que aparece selecionada ao abrir (Eletropaulo)
 
 
