@@ -3,7 +3,6 @@
 Pipeline de dados que baixa as tarifas homologadas pela **ANEEL**, trata e valida os dados, modela um pequeno *data warehouse* em **DuckDB/SQL** e gera, sozinho, um relatório com gráficos e um **app interativo**.
 
 [![testes](https://github.com/pehppo/pipeline-tarifas-aneel/actions/workflows/testes.yml/badge.svg)](https://github.com/pehppo/pipeline-tarifas-aneel/actions/workflows/testes.yml)
-[![dados](https://github.com/pehppo/pipeline-tarifas-aneel/actions/workflows/atualizar-dados.yml/badge.svg)](https://github.com/pehppo/pipeline-tarifas-aneel/actions/workflows/atualizar-dados.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![DuckDB](https://img.shields.io/badge/DuckDB-SQL-FFF000?logo=duckdb&logoColor=black)
 ![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B?logo=streamlit&logoColor=white)
@@ -45,7 +44,18 @@ flowchart LR
 
 ## Atualização automática
 
-Toda segunda-feira, um workflow do GitHub Actions ([`atualizar-dados.yml`](.github/workflows/atualizar-dados.yml)) roda os testes, baixa o arquivo da ANEEL e executa o pipeline. Se a ANEEL publicou dados novos, ele faz um commit em `reports/` e o app no Streamlit se atualiza sozinho. Se não, nada muda: o pipeline é idempotente, então os mesmos dados geram exatamente os mesmos arquivos.
+Toda segunda-feira, o script [`scripts/atualizar_dados.ps1`](scripts/atualizar_dados.ps1) roda pelo Agendador de Tarefas do Windows: traz as mudanças do GitHub, roda os testes, baixa o arquivo da ANEEL e executa o pipeline. Se a ANEEL publicou dados novos, ele faz um commit em `reports/` e o app no Streamlit se atualiza sozinho. Se não, nada muda: o pipeline é idempotente, então os mesmos dados geram exatamente os mesmos arquivos.
+
+**Por que não no GitHub Actions?** O site de dados abertos da ANEEL não aceita conexões de fora do Brasil: nos servidores do GitHub, o download termina em *connection timed out*. Por isso o agendamento roda numa máquina no Brasil, e o GitHub Actions fica com os testes.
+
+Para agendar (PowerShell, na pasta do projeto):
+
+```powershell
+$acao = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$PWD\scripts\atualizar_dados.ps1`""
+$quando = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday -At 9am
+$config = New-ScheduledTaskSettingsSet -StartWhenAvailable
+Register-ScheduledTask -TaskName "Atualizar tarifas ANEEL" -Action $acao -Trigger $quando -Settings $config
+```
 
 ## Decisões de dados
 
@@ -82,6 +92,7 @@ Outros comandos: `python -m tarifas transform` roda uma etapa só, e `python -m 
 ├── tests/              testes com pytest e uma amostra de 11 linhas no formato da ANEEL
 ├── reports/            relatório, gráficos e CSVs gerados pelo pipeline
 ├── app.py              app interativo (Streamlit)
+├── scripts/            atualizar_dados.ps1 (atualização semanal pelo Agendador de Tarefas)
 └── exploracao.py, consulta.py   rascunhos da análise exploratória
 ```
 

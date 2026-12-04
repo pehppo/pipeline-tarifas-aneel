@@ -25,7 +25,8 @@ def _baixar(url: str, destino: Path, tentativas: int = 3) -> None:
 
     for tentativa in range(1, tentativas + 1):
         try:
-            with requests.get(url, stream=True, timeout=60) as resposta:
+            # timeout=(conexão, leitura): 15s para o servidor responder, 60s entre um pedaço e outro
+            with requests.get(url, stream=True, timeout=(15, 60)) as resposta:
                 resposta.raise_for_status()
                 with temporario.open("wb") as f:
                     for pedaco in resposta.iter_content(chunk_size=1024 * 1024):

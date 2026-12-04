@@ -278,7 +278,7 @@ def grafico_grandes(vig, data_ref) -> str:
     ax.set_xticks([])
     _estilizar(ax, grade=None)
     ax.tick_params(axis="y", labelsize=10, colors=TINTA_2)
-    _arredondar_barras(ax, raio_px=4)   # por último, depois dos limites definidos
+    _arredondar_barras(ax, raio_pt=3)   # por último, depois dos limites definidos
     return _salvar(fig, "tarifa_grandes_distribuidoras.svg")
 
 
@@ -318,23 +318,29 @@ def grafico_variacao_12m(vig, data_ref) -> str:
     ax.set_xlim(inicio - 2, fim + 2)
     ax.set_ylabel("distribuidoras", color=TINTA_2, fontsize=9)
     _estilizar(ax)
-    _arredondar_barras(ax, raio_px=4)   # por último, depois dos limites definidos
+    _arredondar_barras(ax, raio_pt=3)   # por último, depois dos limites definidos
     return _salvar(fig, "variacao_12_meses.svg")
 
 
-def _arredondar_barras(ax, raio_px: float) -> None:
-    """Troca as barras retas por barras com cantos arredondados (raio em pixels)."""
+def _arredondar_barras(ax, raio_pt: float) -> None:
+    """Troca as barras retas por barras com cantos arredondados (raio em pontos, 1 pt = 1/72 pol.).
+
+    O raio é medido em pontos, e não em pixels, para não depender da resolução (DPI) de cada computador:
+    o mesmo dado gera o mesmo arquivo na sua máquina e no servidor do GitHub.
+    """
     ax.figure.canvas.draw()   # garante que os limites dos eixos já estão calculados
     (x0, y0), (x1, y1) = ax.transData.transform([(0, 0), (1, 1)])
-    x_por_px, y_por_px = 1 / abs(x1 - x0), 1 / abs(y1 - y0)
+    pt_por_px = 72 / ax.figure.dpi
+    x_por_pt = 1 / (abs(x1 - x0) * pt_por_px)
+    y_por_pt = 1 / (abs(y1 - y0) * pt_por_px)
     for barra in list(ax.patches):
         if not isinstance(barra, Rectangle) or barra.get_width() == 0 or barra.get_height() == 0:
             continue
         x, y, w, h = barra.get_x(), barra.get_y(), barra.get_width(), barra.get_height()
-        raio = min(raio_px * x_por_px, abs(w) / 2, abs(h) / 2 * x_por_px / y_por_px)
+        raio = round(min(raio_pt * x_por_pt, abs(w) / 2, abs(h) / 2 * x_por_pt / y_por_pt), 6)
         arredondada = FancyBboxPatch(
             (x, y), w, h, boxstyle=f"round,pad=0,rounding_size={raio}",
-            mutation_aspect=y_por_px / x_por_px,
+            mutation_aspect=round(y_por_pt / x_por_pt, 6),
             facecolor=barra.get_facecolor(), edgecolor="none", zorder=barra.get_zorder(),
         )
         barra.remove()
