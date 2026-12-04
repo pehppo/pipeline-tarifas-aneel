@@ -40,7 +40,7 @@ flowchart LR
 | **Transform** | Converte números no formato brasileiro (`",85"`, `"1.234,56"`), normaliza o CNPJ, tipa as datas e remove duplicatas. O dado bruto nunca é alterado. |
 | **Quality** | Regras de nível **erro** param o pipeline (campos vazios, CNPJ inválido, vigência invertida). Regras de nível **aviso** vão para o relatório. |
 | **Load** | Modelo em camadas no DuckDB: `stg_tarifas` → `dim_distribuidora` e `fct_tarifa_residencial` → marts de tarifa vigente, evolução anual e reajustes. |
-| **Report** | Gera `relatorio.md`, gráficos em SVG e os CSVs que alimentam o app. Nenhum número é escrito à mão. |
+| **Report** | Gera `relatorio.md`, gráficos em SVG (`charts.py`) e os CSVs que alimentam o app. Nenhum número é escrito à mão. |
 
 ## Atualização automática
 
@@ -78,7 +78,7 @@ python -m venv .venv
 pip install -e ".[app,dev]"
 
 python -m tarifas               # roda o pipeline inteiro (na 1ª vez, baixa 91 MB da ANEEL)
-pytest                          # 20 testes, com uma amostra pequena, sem internet
+pytest                          # 23 testes, com uma amostra pequena, sem internet
 streamlit run app.py            # abre o app no navegador
 ```
 
@@ -87,13 +87,14 @@ Outros comandos: `python -m tarifas transform` roda uma etapa só, e `python -m 
 ## Estrutura
 
 ```
-├── src/tarifas/        extract, transform, quality, load, report, o comando principal (__main__) e a fonte dos gráficos
+├── src/tarifas/        uma etapa por arquivo (extract, transform, quality, load, report), charts e formatting
+│                       para os gráficos, config, o comando principal (__main__) e a fonte dos gráficos
 ├── sql/                01_core.sql (dimensão e fato) e 02_marts.sql (tabelas de análise)
-├── tests/              testes com pytest e uma amostra de 11 linhas no formato da ANEEL
+├── tests/              testes por módulo, fixtures compartilhadas (conftest) e uma amostra de 11 linhas da ANEEL
 ├── reports/            relatório, gráficos e CSVs gerados pelo pipeline
 ├── app.py              app interativo (Streamlit)
 ├── scripts/            atualizar_dados.ps1 (atualização semanal pelo Agendador de Tarefas)
-└── exploracao.py, consulta.py   rascunhos da análise exploratória
+└── exploracao/         rascunhos da análise exploratória (fora do pipeline)
 ```
 
 ## Limitações
