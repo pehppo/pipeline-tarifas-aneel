@@ -32,9 +32,21 @@ EIXO_BRL = "replace(format(datum.value, '.2f'), '.', ',')"
 
 # ---------- Dados ----------
 
+ARQUIVOS = ["tarifa_residencial_vigente.csv", "evolucao_anual.csv", "tarifas_historico.csv", "metadados.json"]
+
+
+def versao_dos_dados() -> tuple:
+    """Data de modificação de cada arquivo. Muda quando um push traz dados novos."""
+    return tuple((DADOS / nome).stat().st_mtime_ns for nome in ARQUIVOS)
+
+
 @st.cache_data
-def carregar_dados():
-    """Lê os CSVs uma vez só; o Streamlit guarda o resultado em cache entre as interações."""
+def carregar_dados(versao: tuple):
+    """Lê os CSVs uma vez só e guarda em cache entre as interações.
+
+    O parâmetro `versao` não é usado na função: ele existe para o cache saber quando os arquivos
+    mudaram. Versão nova = cache novo = dados novos na tela, sem reiniciar o app.
+    """
     vig = pd.read_csv(DADOS / "tarifa_residencial_vigente.csv", dtype={"cnpj": str})
     evo = pd.read_csv(DADOS / "evolucao_anual.csv")
     hist = pd.read_csv(DADOS / "tarifas_historico.csv", dtype={"cnpj": str},
@@ -43,7 +55,7 @@ def carregar_dados():
     return vig, evo, hist, meta
 
 
-vig, evo, hist, meta = carregar_dados()
+vig, evo, hist, meta = carregar_dados(versao_dos_dados())
 data_ref = pd.Timestamp(meta["data_ref"])
 mediana_brasil = vig["tarifa_kwh"].median()
 

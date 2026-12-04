@@ -3,6 +3,7 @@
 Pipeline de dados que baixa as tarifas homologadas pela **ANEEL**, trata e valida os dados, modela um pequeno *data warehouse* em **DuckDB/SQL** e gera, sozinho, um relatório com gráficos e um **app interativo**.
 
 [![testes](https://github.com/pehppo/pipeline-tarifas-aneel/actions/workflows/testes.yml/badge.svg)](https://github.com/pehppo/pipeline-tarifas-aneel/actions/workflows/testes.yml)
+[![dados](https://github.com/pehppo/pipeline-tarifas-aneel/actions/workflows/atualizar-dados.yml/badge.svg)](https://github.com/pehppo/pipeline-tarifas-aneel/actions/workflows/atualizar-dados.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![DuckDB](https://img.shields.io/badge/DuckDB-SQL-FFF000?logo=duckdb&logoColor=black)
 ![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B?logo=streamlit&logoColor=white)
@@ -15,7 +16,7 @@ Pipeline de dados que baixa as tarifas homologadas pela **ANEEL**, trata e valid
 
 ## Principais achados
 
-Dados da ANEEL de 03/12/2026, tarifa B1 residencial convencional, **sem impostos e sem bandeiras**:
+Dados da ANEEL de 03/12/2026, tarifa B1 residencial convencional, **sem impostos e sem bandeiras**. O relatório e o app se atualizam sozinhos (veja abaixo); estes números são da primeira versão:
 
 - A tarifa mediana **mais que dobrou desde 2011**: de R$ 0,36 para R$ 0,78 por kWh (+117%).
 - **2013 foi o único ano de queda** (−14%, redução da MP 579). **2015 teve o maior salto** (+30%, revisão tarifária extraordinária), que aparece também nos maiores reajustes da série, todos em 02/03/2015.
@@ -41,6 +42,10 @@ flowchart LR
 | **Quality** | Regras de nível **erro** param o pipeline (campos vazios, CNPJ inválido, vigência invertida). Regras de nível **aviso** vão para o relatório. |
 | **Load** | Modelo em camadas no DuckDB: `stg_tarifas` → `dim_distribuidora` e `fct_tarifa_residencial` → marts de tarifa vigente, evolução anual e reajustes. |
 | **Report** | Gera `relatorio.md`, gráficos em SVG e os CSVs que alimentam o app. Nenhum número é escrito à mão. |
+
+## Atualização automática
+
+Toda segunda-feira, um workflow do GitHub Actions ([`atualizar-dados.yml`](.github/workflows/atualizar-dados.yml)) roda os testes, baixa o arquivo da ANEEL e executa o pipeline. Se a ANEEL publicou dados novos, ele faz um commit em `reports/` e o app no Streamlit se atualiza sozinho. Se não, nada muda: o pipeline é idempotente, então os mesmos dados geram exatamente os mesmos arquivos.
 
 ## Decisões de dados
 
@@ -72,7 +77,7 @@ Outros comandos: `python -m tarifas transform` roda uma etapa só, e `python -m 
 ## Estrutura
 
 ```
-├── src/tarifas/        extract, transform, quality, load, report e o comando principal (__main__)
+├── src/tarifas/        extract, transform, quality, load, report, o comando principal (__main__) e a fonte dos gráficos
 ├── sql/                01_core.sql (dimensão e fato) e 02_marts.sql (tabelas de análise)
 ├── tests/              testes com pytest e uma amostra de 11 linhas no formato da ANEEL
 ├── reports/            relatório, gráficos e CSVs gerados pelo pipeline

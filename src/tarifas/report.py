@@ -1,6 +1,7 @@
 """Relatório: lê os marts no DuckDB e gera gráficos (PNG) e reports/relatorio.md."""
 import json
 import math
+from pathlib import Path
 
 import duckdb
 import matplotlib
@@ -21,12 +22,14 @@ AZUL, AZUL_CLARO, AZUL_FAIXA = "#257de0", "#b6d5f8", "#e3effc"
 LARANJA = "#f47230"
 FONTE = "Fonte: ANEEL, Tarifas de Aplicação das Distribuidoras (dados abertos)"
 
-# Usa a primeira fonte da lista que estiver instalada (no Windows, a Segoe UI)
-_instaladas = {f.name for f in font_manager.fontManager.ttflist}
-FONTE_TEXTO = next((f for f in ("Segoe UI", "Inter", "Inter Display", "Arial") if f in _instaladas), "DejaVu Sans")
+# Fonte Inter incluída no projeto (src/tarifas/fontes, licença OFL): os gráficos saem idênticos
+# no Windows, no Mac e no servidor do GitHub, sem depender das fontes instaladas em cada computador.
+PASTA_FONTES = Path(__file__).parent / "fontes"
+for arquivo_fonte in sorted(PASTA_FONTES.glob("*.otf")):
+    font_manager.fontManager.addfont(str(arquivo_fonte))
 
 plt.rcParams.update({
-    "font.family": FONTE_TEXTO,
+    "font.family": "Inter",
     "svg.fonttype": "path",        # o texto vira desenho: o SVG fica igual em qualquer computador
     "svg.hashsalt": "tarifas",     # ids internos fixos: o mesmo dado gera o mesmo arquivo
     "axes.unicode_minus": False,

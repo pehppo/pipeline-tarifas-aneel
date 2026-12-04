@@ -13,6 +13,9 @@ dependencies = ["pandas>=2.0", "pyarrow>=14", "duckdb>=1.0", "requests>=2.31", "
 app = ["streamlit>=1.50", "altair>=5.0"]
 dev = ["pytest>=8"]
 
+[tool.setuptools.package-data]
+tarifas = ["fontes/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]

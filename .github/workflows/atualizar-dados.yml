@@ -1,0 +1,41 @@
+# Toda segunda-feira: baixa os dados da ANEEL, roda o pipeline e,
+# se houver dados novos, faz um commit em reports/ (o app no Streamlit se atualiza sozinho).
+name: atualizar dados
+
+on:
+  schedule:
+    - cron: "17 9 * * 1"   # segundas, 9h17 UTC = 6h17 em Brasília
+  workflow_dispatch:       # permite rodar na mão pela aba Actions
+
+permissions:
+  contents: write          # necessário para o commit automático
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instala o projeto
+        run: pip install -e ".[dev]"
+
+      - name: Roda os testes
+        run: pytest -q
+
+      - name: Roda o pipeline (baixa o CSV da ANEEL)
+        run: python -m tarifas
+
+      - name: Grava os dados novos, se houver
+        run: |
+          if git diff --quiet -- reports/dados; then
+            echo "A ANEEL não publicou dados novos. Nada a fazer."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add reports
+            git commit -m "Atualiza dados da ANEEL ($(date +%Y-%m-%d))"
+            git push
+          fi
